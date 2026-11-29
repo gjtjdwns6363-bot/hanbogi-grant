@@ -115,6 +115,7 @@ const isOnline = (s) => /^https?:\/\//.test(s.온라인신청사이트URL || '')
 // 2026-11-04: 40→60자. 선정기준이 지원대상과 같은 글이면 한 번만 센다 — 한 줄짜리 서비스가 두 번 세져 색인되던 얇은 페이지(표본 375쪽 중 약 17%)를 noindex
 const CORE_MIN = 60;
 const SVC_NOINDEX = true; // 개별 서비스(/s/) 페이지 전부 검색 제외(2026-11-04). 되돌리려면 false
+const SGG_NOINDEX = true; // 시군구 모음(/r/시도/시군구/) 전부 검색 제외(2026-11-29 애드센스 대비: 복제 목록 페이지 축소). 되돌리려면 false
 const strip = (s) => String(s ?? '').replace(/[\s\p{P}\p{S}]/gu, ''), letters = (s) => strip(s).length;
 const isMeaningful = (s) => letters(s.지원내용) >= 10 && letters(`${s.지원대상}${strip(s.선정기준) === strip(s.지원대상) ? '' : s.선정기준}${s.지원내용}`) >= CORE_MIN;
 
@@ -424,7 +425,7 @@ ${sggs.length ? `<h2>시·군·구별</h2><ul class="chips">${sggs.map((g) => `<
 <h2>${esc(sd)} 본청 서비스 (${comma(R.own.length)}개)</h2>${svcList(R.own.sort(byViews), today, Infinity, undefined, true)}` }));
     for (const g of sggs) {
       const l = R.sgg.get(g).sort(byViews), GP = `${P}${slug(g)}/`;
-      write(GP, page({ title: `${sd} ${g} 지원금·혜택 ${comma(l.length)}개 | 정부 지원금 찾기`, p: GP, noindex: l.length < REGION_MIN || !l.some(hasIdx), ld: crumbs([['홈', '/'], [sd, P], [g, GP]]),
+      write(GP, page({ title: `${sd} ${g} 지원금·혜택 ${comma(l.length)}개 | 정부 지원금 찾기`, p: GP, noindex: SGG_NOINDEX || l.length < REGION_MIN || !l.some(hasIdx), ld: crumbs([['홈', '/'], [sd, P], [g, GP]]),
         desc: `${sd} ${g}에서 운영하는 지원금·공공서비스 ${l.length}개를 한 쪽에 모았어요. 서비스별 한 줄 요약과 신청 마감일.`,
         body: `<p class="hint"><a href="/">홈</a> › <a href="${href(P)}">${esc(sd)}</a> › ${esc(g)}</p>
 <h1>${esc(sd)} ${esc(g)} 지원금·혜택 (${comma(l.length)}개)</h1>
